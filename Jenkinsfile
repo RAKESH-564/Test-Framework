@@ -1,10 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.10'
-            args '-u root'
-        }
-    }
+    agent any
 
     stages {
 
@@ -14,18 +9,7 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
-                sh '''
-                python -m venv venv
-                . venv/bin/activate
-                pip install --upgrade pip
-                pip install -r requirements.txt
-                '''
-            }
-        }
-
-        stage('Start Docker Compose') {
+        stage('Start Selenium Grid') {
             steps {
                 sh '''
                 cd docker
@@ -37,8 +21,13 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                . venv/bin/activate
+                docker run --rm \
+                -v $PWD:/workspace \
+                -w /workspace \
+                python:3.10 bash -c "
+                pip install -r requirements.txt
                 pytest tests
+                "
                 '''
             }
         }
