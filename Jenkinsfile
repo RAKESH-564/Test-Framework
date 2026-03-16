@@ -10,15 +10,15 @@ pipeline {
 
         stage('Clone Repository') {
             steps {
-                git branch: 'main', url: 'https://github.com/RAKESH-564/Test-Framework.git'
+                git 'https://github.com/RAKESH-564/Test-Framework.git'
             }
         }
 
         stage('Install Dependencies') {
             steps {
                 sh '''
-                python -m venv myenv
-                . myenv/bin/activate
+                python -m venv venv
+                . venv/bin/activate
                 pip install --upgrade pip
                 pip install -r requirements.txt
                 '''
@@ -37,16 +37,8 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                . myenv/bin/activate
-                pytest tests --alluredir=allure-results
-                '''
-            }
-        }
-
-        stage('Generate Allure Report') {
-            steps {
-                sh '''
-                pip install allure-pytest
+                . venv/bin/activate
+                pytest tests
                 '''
             }
         }
