@@ -1,19 +1,25 @@
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'python:3.10'
+            args '-u root'
+        }
+    }
 
     stages {
 
-        stage('Checkout Code') {
+        stage('Clone Repository') {
             steps {
-                git 'https://github.com/RAKESH-564/Test-Framework.git'
+                git branch: 'main', url: 'https://github.com/RAKESH-564/Test-Framework.git'
             }
         }
 
         stage('Install Dependencies') {
             steps {
                 sh '''
-                python3 -m venv myenv
-                source myenv/bin/activate
+                python -m venv myenv
+                . myenv/bin/activate
+                pip install --upgrade pip
                 pip install -r requirements.txt
                 '''
             }
@@ -23,31 +29,25 @@ pipeline {
             steps {
                 sh '''
                 cd docker
-                docker-compose up -d
+                docker compose up -d
                 '''
             }
         }
 
-        stage('Run Pytest Automation') {
+        stage('Run Tests') {
             steps {
                 sh '''
-                source myenv/bin/activate
+                . myenv/bin/activate
                 pytest tests --alluredir=allure-results
                 '''
             }
         }
 
-        stage('Generate Reports') {
+        stage('Generate Allure Report') {
             steps {
                 sh '''
-                allure generate allure-results -o reports --clean
+                pip install allure-pytest
                 '''
-            }
-        }
-
-        stage('Archive Reports') {
-            steps {
-                archiveArtifacts artifacts: 'reports/**', fingerprint: true
             }
         }
 
@@ -55,7 +55,7 @@ pipeline {
             steps {
                 sh '''
                 cd docker
-                docker-compose down
+                docker compose down
                 '''
             }
         }
