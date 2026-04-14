@@ -41,4 +41,10 @@ pipeline {
             }
         }
     }
+
+    post {
+        always {
+            echo 'Pipeline Execution Completed'
+        }
+    }
 }
